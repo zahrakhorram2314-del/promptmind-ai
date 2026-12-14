@@ -24,15 +24,28 @@ st.markdown(
       --pm-teal: #18a999; --pm-blue: #3778d6;
     }
     .stApp { background: radial-gradient(circle at 85% 0%, #ecebff 0, transparent 26%), var(--pm-bg); }
-    /* Fix only low-contrast default text; preserve branded colors, sidebar, and button styling. */
-    [data-testid="stMain"] .stMarkdown > div > p,
-    [data-testid="stMain"] .stMarkdown li { color: #202b40; }
-    [data-testid="stMain"] [data-testid="stCaptionContainer"] { color: #59667d; }
-    [data-testid="stMain"] textarea,
-    [data-testid="stMain"] input,
-    [data-testid="stMain"] [data-baseweb="select"] { color: #202b40; }
-    [data-testid="stMain"] textarea::placeholder,
-    [data-testid="stMain"] input::placeholder { color: #68748a; opacity: 1; }
+    /* Accessible light theme: darken default Streamlit copy without flattening brand accents. */
+    [data-testid="stAppViewContainer"] { color: #202b40; }
+    [data-testid="stAppViewContainer"] h1,
+    [data-testid="stAppViewContainer"] h2,
+    [data-testid="stAppViewContainer"] h3,
+    [data-testid="stAppViewContainer"] h4,
+    [data-testid="stAppViewContainer"] h5,
+    [data-testid="stAppViewContainer"] h6,
+    [data-testid="stAppViewContainer"] .stMarkdown p,
+    [data-testid="stAppViewContainer"] .stMarkdown li,
+    [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"],
+    [data-testid="stAppViewContainer"] label { color: #202b40 !important; }
+    [data-testid="stAppViewContainer"] .pm-muted { color: #59667d !important; }
+    [data-testid="stAppViewContainer"] .pm-footer { color: #59667d !important; }
+    [data-testid="stAppViewContainer"] textarea,
+    [data-testid="stAppViewContainer"] input,
+    [data-testid="stAppViewContainer"] [data-baseweb="select"] { color: #202b40 !important; }
+    [data-testid="stAppViewContainer"] textarea::placeholder,
+    [data-testid="stAppViewContainer"] input::placeholder { color: #68748a !important; opacity: 1; }
+    /* Preserve deliberately styled brand text, cards, and colored controls. */
+    .pm-brand-name, .pm-hero h1, .pm-eyebrow, .pm-chip,
+    .pm-card-label, .pm-card-value, .pm-card-note, .pm-section { color: inherit; }
     html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; color: var(--pm-ink); }
     h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -0.035em; }
     .block-container { max-width: 1180px; padding-top: 2rem; padding-bottom: 3rem; }
