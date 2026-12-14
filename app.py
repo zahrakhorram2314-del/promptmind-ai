@@ -81,7 +81,7 @@ with st.sidebar:
         "3. Explore gaps and edit the improved draft."
     )
     st.markdown("---")
-    st.caption("RULE-BASED MODE · NO API KEY")
+    st.caption("OFFLINE ENGINE · NO API KEY")
     st.caption("Your text is processed by this app's Python rules and is not sent to an external model.")
 
 st.markdown(
@@ -162,7 +162,7 @@ with right:
             f'<div class="pm-card-note">{detail}</div></div></div>',
             unsafe_allow_html=True,
         )
-    st.info("**Transparent by design.** This release uses deterministic Python heuristics—not an LLM or semantic understanding. Scores are structural signals, not proof of agent quality.")
+    st.info("**Transparent by design.** This release uses a deterministic bilingual Python engine. It detects explicit structural signals and review flags; it does not perform semantic reasoning or certify agent quality.")
 
 result = st.session_state.get("analysis")
 if result:
@@ -195,7 +195,7 @@ if result:
     st.write(result["summary"])
     report_tab, draft_tab, method_tab = st.tabs(["📊 Assessment", "✍️ Improved draft", "ⓘ Methodology"])
     with report_tab:
-        st.markdown("#### Dimension breakdown")
+        if result.get("risk_flags"):\n        st.error("Review flags detected")\n        for flag in result["risk_flags"]:\n            st.markdown(f"- {flag}")\n    st.markdown("#### Dimension breakdown")
         for item in result["criteria"]:
             label_col, bar_col, value_col = st.columns([1.6, 3.2, .45], vertical_alignment="center")
             label_col.markdown(f"**{item['name']}**")
