@@ -236,12 +236,12 @@ if result:
             )
     with method_tab:
         st.markdown("#### How the score is calculated")
-        st.write("The score is the sum of five equally weighted dimensions. Each dimension contributes up to 20 points.")
+        st.write("The score follows PromptMind's five official dimensions. Each contributes up to 20 points: Role & Persona Clarity; Goal & Scope Precision; Input/Output Structure; Constraints & Guardrails; Actionability & Execution Readiness.")
         st.dataframe(result["criteria"], use_container_width=True, hide_index=True)
         st.warning(
-            "The current engine checks text patterns and approximate input length. "
-            "It does not understand meaning, verify facts, test an agent, or measure model performance. "
-            "A high score is not a safety certification or a deployment approval."
+            "The offline engine detects configured text patterns; it does not perform semantic reasoning, "
+            "verify facts, execute tools, or measure live-agent performance. Scores are heuristic indicators, "
+            "not expert validation, a safety certification, or deployment approval."
         )
         st.markdown("**Privacy:** In local mode, analysis is performed by the app's Python code. No external model is called.")
 
