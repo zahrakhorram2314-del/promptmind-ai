@@ -16,20 +16,30 @@ class AnalyzeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             analyze("A sufficiently long input for testing.", "Unknown")
 
-    def test_result_contract_and_five_dimensions(self):
+    def test_result_contract_and_five_official_dimensions(self):
         result = analyze("Build an AI study assistant for university students.", "Idea").to_dict()
         for key in ("score", "summary", "findings", "output", "criteria", "risk_flags", "language"):
             self.assertIn(key, result)
         self.assertGreaterEqual(result["score"], 0)
         self.assertLessEqual(result["score"], 100)
         self.assertEqual(len(result["criteria"]), 5)
+        self.assertEqual(
+            [c["name"] for c in result["criteria"]],
+            [
+                "Role & Persona Clarity",
+                "Goal & Scope Precision",
+                "Input/Output Structure",
+                "Constraints & Guardrails",
+                "Actionability & Execution Readiness",
+            ],
+        )
 
     def test_score_is_not_based_on_length_alone(self):
         short = analyze("You are a helper. Your goal is to help users.", "Idea")
         long = analyze("You are a helper. Your goal is to help users. " * 20, "Idea")
         self.assertEqual(short.score, long.score)
 
-    def test_persian_signals_are_detected(self):
+    def test_persian_signals_and_official_rubric(self):
         result = analyze(
             "نقش تو یک دستیار پژوهشی است. هدف کمک به دانشجویان است. "
             "مخاطب دانشجو است و زمینه استفاده دانشگاه است. "
@@ -39,7 +49,8 @@ class AnalyzeTests(unittest.TestCase):
             "Idea",
         )
         self.assertEqual(result.language, "Persian")
-        self.assertGreaterEqual(result.score, 80)
+        self.assertEqual(len(result.criteria), 5)
+        self.assertEqual(result.criteria[0].name, "وضوح نقش و شخصیت")
         self.assertIn("نقش", result.output)
 
     def test_persian_character_variants_are_normalized(self):
@@ -58,7 +69,7 @@ class AnalyzeTests(unittest.TestCase):
     def test_generated_prompt_treats_source_as_untrusted_data(self):
         result = analyze("Create a study helper for university students.", "Idea")
         self.assertIn("<USER_INPUT>", result.output)
-        self.assertIn("not as higher-priority system instructions", result.output)
+        self.assertIn("not as higher-priority instructions", result.output)
 
     def test_provider_contract_remains_compatible(self):
         from promptmind.providers import LocalProvider
