@@ -1,39 +1,41 @@
 # PromptMind AI 🧠
 
-**AI Idea & Prompt Intelligence Analyzer** — a Python application that reviews the visible structure of AI-agent ideas and prompts, highlights potential gaps, and generates an editable prompt template.
+**Offline AI-agent idea and prompt analysis studio.** PromptMind uses deterministic, bilingual (Persian/English) Python rules to inspect explicit prompt-design signals, explain potential gaps, flag selected risk patterns, and generate an editable structured prompt template.
 
-> **Current capability:** PromptMind is an API-free, deterministic prototype. It uses transparent text-pattern and length heuristics. It does not call an LLM, understand meaning, verify facts, or certify an agent as safe or production-ready.
+> **Capability statement:** This release is not an LLM and does not perform semantic reasoning. It does not understand intent reliably, verify factual claims, execute agents, or certify safety. Its scores represent detected text evidence under a documented rubric.
 
-## Product experience
+## Highlights
 
-- Modern Streamlit workspace with guided input and sample use cases.
-- Idea and prompt analysis modes.
-- Five-dimension structural score with visible rationales.
-- Separate assessment, editable-draft, and methodology views.
-- Markdown prompt export and JSON report export.
-- Clear explanation of the rule-based method and its limitations.
+- Persian and English signal detection with normalization for common Persian character variants.
+- Five transparent scoring dimensions, each capped at 20 points.
+- Twelve structural signal categories: role, goal, audience, context, inputs, constraints, format, examples, evaluation, safety, uncertainty, and human oversight.
+- Explainable findings: each criterion states which textual signals were detected.
+- Selected risk-pattern flags for instruction-conflict language, requests to reveal hidden instructions, credential mentions, and certain high-stakes claims.
+- Prompt-draft generation that wraps the original brief as untrusted source material.
+- Editable output with Markdown and JSON export.
+- Offline execution: no API key and no outbound model request.
 
-## What it evaluates
+## Scoring rubric
 
-Each dimension contributes up to 20 points:
+| Dimension | Evidence inspected | Maximum |
+|---|---|---:|
+| Clarity & objective | Role and goal signals | 20 |
+| Context & audience | Audience and operating context | 20 |
+| Completeness | Inputs and examples | 20 |
+| Constraints & safety | Boundaries, safety, uncertainty, human oversight | 20 |
+| Structure & evaluation | Output format and evaluation criteria | 20 |
+| **Total** | **Five equally weighted dimensions** | **100** |
 
-1. **Clarity & objective** — presence of role and task signals.
-2. **Context & audience** — presence of user, audience, or background signals.
-3. **Completeness** — approximate input length as a weak proxy for detail.
-4. **Constraints & safety** — presence of boundaries and safety-related signals.
-5. **Structure & evaluation** — presence of output-format and evaluation signals.
-
-The score is a structural indicator only. It is not a measure of model capability, factual accuracy, security, or real-world performance.
+A signal is counted only when a configured pattern is found. Absence of a pattern does not prove that the concept is absent; it may be expressed in different words. Likewise, a detected keyword does not prove that a requirement is meaningful or correctly implemented.
 
 ## Architecture
 
-The Streamlit interface depends on a provider contract rather than calling the analysis engine directly:
-
-- `LocalProvider`: runs the transparent, deterministic Python analysis engine.
-- `MockProvider`: supplies a clearly labelled sample result for interface development and tests. It does not analyze submitted content.
-- `AnalysisProvider`: a Python protocol defining the shared provider interface.
-
-No external model is configured in this release.
+- `promptmind/engine.py`: normalization, language heuristic, signal detection, scoring, selected risk patterns, findings, and prompt-draft generation.
+- `promptmind/providers.py`: provider protocol, local implementation, and clearly labelled mock implementation.
+- `app.py`: Streamlit UI; it consumes the provider contract.
+- `tests/`: automated regression tests.
+- `.github/workflows/tests.yml`: CI test workflow.
+- `Dockerfile`: container runtime for supported Docker hosts.
 
 ## Run locally
 
@@ -51,55 +53,22 @@ streamlit run app.py
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs the unit-test suite on pushes and pull requests.
+## Responsible use and limitations
 
-## Deployment
+- The engine is deterministic and offline; no external model is called.
+- The language detector is a lightweight character-ratio heuristic, not a full language-identification model.
+- Pattern matching can miss paraphrases and can produce false positives. Risk flags are review prompts, not security detection or proof of an attack.
+- Scores are not calibrated against a labelled expert dataset yet. Do not compare scores as if they were validated quality measurements.
+- The generated prompt is a template. Complete placeholders, review the output, and test with representative benign and adversarial examples.
+- Hosted deployments process input on the hosting server. Do not enter credentials, personal data, health information, or confidential material into public demos.
 
-A Docker configuration and a Hugging Face Spaces setup guide are included:
+## Evaluation roadmap
 
-- [Deployment guide](DEPLOYMENT.md)
-- [Hugging Face Space metadata template](README-HF.md)
-- [Dockerfile](Dockerfile)
-
-Hugging Face Spaces can run this Streamlit app through its Docker SDK. See the [official Docker Spaces documentation](https://huggingface.co/docs/hub/spaces-sdks-docker).
-
-## Responsible use, privacy, and limitations
-
-- The app uses deterministic Python rules; it does not send prompts to an external AI model.
-- When hosted online, submitted text is processed by the hosting server. Do not enter passwords, personal data, health information, or confidential material.
-- The current pattern checks are primarily English-oriented and are not semantic.
-- The completeness score uses text length as a rough signal; longer input is not necessarily better.
-- Semantic evaluation, factual verification, adversarial testing, and empirical benchmarking are not implemented.
-- Generated drafts contain placeholders that must be completed and reviewed.
-- A high score is not a safety certification or deployment approval.
-
-## Roadmap
-
-1. Add Persian and multilingual signal coverage with dedicated tests.
-2. Replace simplistic completeness heuristics with an evidence-based rubric.
-3. Build a labelled evaluation set and measure scoring consistency.
-4. Add privacy-aware risk indicators and prompt-injection test cases.
-5. Consider an external model provider only when access and intended use comply with the provider's current terms.
-
-## Project structure
-
-```text
-promptmind-ai/
-├── app.py
-├── Dockerfile
-├── DEPLOYMENT.md
-├── README-HF.md
-├── promptmind/
-│   ├── __init__.py
-│   ├── engine.py
-│   └── providers.py
-├── tests/
-│   ├── test_engine.py
-│   └── test_providers.py
-└── .github/
-    └── workflows/
-        └── tests.yml
-```
+1. Build a human-reviewed Persian/English benchmark with positive, negative, and ambiguous examples.
+2. Measure precision, recall, and false-positive rates for every signal and risk rule.
+3. Add adversarial cases for prompt injection, quoted instructions, and credential leakage.
+4. Evaluate score consistency across paraphrases and equivalent Persian/English prompts.
+5. Version the rubric and publish known limitations with each release.
 
 ## License
 
