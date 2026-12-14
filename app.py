@@ -195,7 +195,11 @@ if result:
     st.write(result["summary"])
     report_tab, draft_tab, method_tab = st.tabs(["📊 Assessment", "✍️ Improved draft", "ⓘ Methodology"])
     with report_tab:
-        if result.get("risk_flags"):\n        st.error("Review flags detected")\n        for flag in result["risk_flags"]:\n            st.markdown(f"- {flag}")\n    st.markdown("#### Dimension breakdown")
+        if result.get("risk_flags"):
+            st.error("Review flags detected")
+            for flag in result["risk_flags"]:
+                st.markdown(f"- {flag}")
+        st.markdown("#### Dimension breakdown")
         for item in result["criteria"]:
             label_col, bar_col, value_col = st.columns([1.6, 3.2, .45], vertical_alignment="center")
             label_col.markdown(f"**{item['name']}**")
