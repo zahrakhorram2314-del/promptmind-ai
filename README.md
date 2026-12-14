@@ -1,27 +1,42 @@
 # PromptMind AI 🧠
 
-**AI Idea & Prompt Intelligence Analyzer** — a Python MVP that reviews AI-agent ideas and prompts, assigns a transparent structural score, identifies missing elements, and produces an editable professional prompt draft.
+**AI Idea & Prompt Intelligence Analyzer** — a Python application that reviews the visible structure of AI-agent ideas and prompts, highlights potential gaps, and generates an editable prompt template.
 
-## What it does
+> **Current capability:** PromptMind is an API-free, deterministic prototype. It uses transparent text-pattern and length heuristics. It does not call an LLM, understand meaning, verify facts, or certify an agent as safe or production-ready.
 
-- Accepts either an early-stage agent idea or an existing prompt.
-- Scores five dimensions (0–20 each): clarity and objective, context and audience, completeness, constraints and safety, and structure and evaluation.
-- Explains detected strengths and improvement opportunities.
-- Generates a structured prompt draft with role, objective, context, instructions, safety constraints, output format, and quality checks.
-- Exports the analysis as JSON.
-- Runs locally without an API key; submitted text is not sent to an external AI service in this release.
+## Product experience
+
+The Streamlit interface includes:
+- A responsive, modern workspace with a guided input flow and sample use cases.
+- Idea and prompt analysis modes.
+- A five-dimension structural score with visible rationales.
+- Separate assessment, editable-draft, and methodology views.
+- Markdown prompt export and JSON report export.
+- A clear local-processing notice and explicit explanation of scoring limitations.
+
+## What it evaluates
+
+Each dimension contributes up to 20 points:
+
+1. **Clarity & objective** — presence of role and task signals.
+2. **Context & audience** — presence of user, audience, or background signals.
+3. **Completeness** — approximate input length as a weak proxy for detail.
+4. **Constraints & safety** — presence of boundaries and safety-related signals.
+5. **Structure & evaluation** — presence of output-format and evaluation signals.
+
+The score is a structural indicator only. It is not a measure of model capability, factual accuracy, security, or real-world performance.
 
 ## Architecture
 
 The Streamlit interface depends on a provider contract rather than calling the analysis engine directly:
 
 - `LocalProvider`: runs the transparent, deterministic Python analysis engine.
-- `MockProvider`: supplies a clearly labelled sample result for interface development and tests. It does not analyze the submitted content.
-- `AnalysisProvider`: a Python protocol that defines the shared provider interface.
+- `MockProvider`: supplies a clearly labelled sample result for interface development and tests. It does not analyze submitted content.
+- `AnalysisProvider`: a Python protocol defining the shared provider interface.
 
-This separation makes it possible to add another provider in the future without coupling vendor-specific code to the user interface. No external model is configured in this release.
+This separation keeps the interface independent from any specific model vendor. No external model is configured in this release.
 
-## Quick start
+## Run locally
 
 ```bash
 python -m venv .venv
@@ -37,25 +52,30 @@ streamlit run app.py
 python -m unittest discover -s tests -v
 ```
 
-## Scoring methodology
+A GitHub Actions workflow runs the unit-test suite on pushes and pull requests.
 
-Each dimension contributes up to 20 points. The current baseline uses transparent keyword and structure heuristics. The completeness score uses input length as only a rough signal; it is not proof of quality. A high score does not guarantee correctness, safety, or production readiness. Use representative test cases and human review before deployment.
+## Responsible-use and privacy notes
+
+- The current LocalProvider processes text using local Python rules and does not send it to an external model.
+- Do not treat the heuristic score as a safety or quality guarantee.
+- Review generated drafts, complete placeholders, and test prompts with representative scenarios before using them in a real system.
+- Avoid entering confidential or sensitive information into public demos.
 
 ## Current limitations
 
-- No language model is called; the first release is deterministic and explainable.
-- Semantic understanding, factual verification, adversarial testing, and model-specific prompt evaluation are not implemented yet.
-- The optimized draft contains placeholders that the project owner should complete.
-- The score is a guidance signal, not a benchmark of agent performance.
-- `MockProvider` is test scaffolding only and must not be mistaken for a real assessment.
+- No language model is called.
+- The current pattern checks are primarily English-oriented and are not semantic.
+- The completeness score uses text length as a rough signal; longer input is not necessarily better.
+- Semantic evaluation, factual verification, adversarial testing, and empirical benchmarking are not implemented.
+- Generated drafts contain placeholders that must be completed and reviewed.
 
 ## Roadmap
 
-1. Expand unit and edge-case tests for the scoring rubric.
-2. Add multilingual analysis, including Persian-language signal detection.
-3. Build an evaluation dataset with representative ideas and prompts, then review scoring consistency.
-4. Add privacy-aware safety checks and versioned reports.
-5. Consider an external model provider only when access and intended use comply with that provider's current terms.
+1. Add Persian and multilingual signal coverage with dedicated tests.
+2. Replace simplistic completeness heuristics with a more evidence-based rubric.
+3. Build a labelled evaluation set and measure scoring consistency.
+4. Add privacy-aware risk indicators and prompt-injection test cases.
+5. Consider an external model provider only when access and intended use comply with the provider's current terms.
 
 ## Project structure
 
@@ -69,6 +89,9 @@ promptmind-ai/
 ├── tests/
 │   ├── test_engine.py
 │   └── test_providers.py
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 ├── requirements.txt
 └── .env.example
 ```
