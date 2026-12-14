@@ -80,7 +80,7 @@ def clear_workspace() -> None:
     st.session_state.pop("analysis", None)
     st.session_state.pop("analysis_source", None)
     st.session_state.pop("edited_draft", None)
-    st.session_state["promptmind_input"] = ""
+    st.session_state["promptmind_input"] = "یک تحلیلگر ایده و پرامپت ایجنت‌های هوش مصنوعی بساز. کاربر باید بتواند ایده خام یا پرامپت اولیه ایجنت خود را وارد کند. سیستم باید میزان آمادگی آن را از ۱۰۰ و بر اساس پنج معیار وضوح نقش و شخصیت، دقت هدف و محدوده، ساختار ورودی و خروجی، محدودیت‌ها و محافظ‌های ایمنی، و قابلیت اجرا و آمادگی عملیاتی ارزیابی کند. سپس نقاط قوت، ضعف‌ها، ابهام‌ها و ریسک‌های احتمالی را مشخص کند و یک نسخه حرفه‌ای و ساختاریافته شامل نقش، هدف، گردش کار، ورودی‌ها و خروجی‌ها، محدودیت‌ها، وابستگی به ابزارها و معیارهای ارزیابی ارائه دهد. پاسخ باید به زبان ورودی کاربر باشد. سیستم نباید قابلیت استفاده از ابزار یا API را جعل کند و باید محدودیت‌های تحلیل خود را شفاف توضیح دهد."
 
 with st.sidebar:
     st.markdown(
@@ -129,12 +129,14 @@ with left:
     st.markdown('<div class="pm-muted">Describe what the agent should do, who it serves, and any important boundaries.</div>', unsafe_allow_html=True)
     examples = {
         "Choose an example (optional)": "",
+        "AI agent idea & prompt analyzer": "یک تحلیلگر ایده و پرامپت ایجنت‌های هوش مصنوعی بساز. کاربر باید بتواند ایده خام یا پرامپت اولیه ایجنت خود را وارد کند. سیستم باید میزان آمادگی آن را از ۱۰۰ و بر اساس پنج معیار وضوح نقش و شخصیت، دقت هدف و محدوده، ساختار ورودی و خروجی، محدودیت‌ها و محافظ‌های ایمنی، و قابلیت اجرا و آمادگی عملیاتی ارزیابی کند. سپس نقاط قوت، ضعف‌ها، ابهام‌ها و ریسک‌های احتمالی را مشخص کند و یک نسخه حرفه‌ای و ساختاریافته شامل نقش، هدف، گردش کار، ورودی‌ها و خروجی‌ها، محدودیت‌ها، وابستگی به ابزارها و معیارهای ارزیابی ارائه دهد. پاسخ باید به زبان ورودی کاربر باشد. سیستم نباید قابلیت استفاده از ابزار یا API را جعل کند و باید محدودیت‌های تحلیل خود را شفاف توضیح دهد.",
         "Research assistant": "You are an academic research assistant. Your goal is to help university students compare credible sources on a topic. Use only information supplied by the user, distinguish evidence from assumptions, and never invent citations. Return a comparison table with source, claim, evidence, and limitations. Ask for clarification when the research question is unclear.",
         "Customer support agent": "You are a customer support assistant for an online learning platform. Help learners resolve account and course-navigation questions. Do not request passwords or payment details. If the issue involves billing, account security, or personal data, explain the limitation and escalate to a human support representative. Return concise steps and confirm what remains unresolved.",
         "Study-planning agent": "You are a study-planning assistant for university students. Help users turn course deadlines and available study time into a realistic weekly plan. Ask about the exam date, topics, and available time when missing. Avoid making guarantees about grades. Present the plan as a weekly table with review sessions and measurable checkpoints.",
     }
     if "promptmind_input" not in st.session_state:
-        st.session_state["promptmind_input"] = ""
+        # Start with a useful sample so first-time visitors can test the analyzer immediately.
+        st.session_state["promptmind_input"] = "یک تحلیلگر ایده و پرامپت ایجنت‌های هوش مصنوعی بساز. کاربر باید بتواند ایده خام یا پرامپت اولیه ایجنت خود را وارد کند. سیستم باید میزان آمادگی آن را از ۱۰۰ و بر اساس پنج معیار وضوح نقش و شخصیت، دقت هدف و محدوده، ساختار ورودی و خروجی، محدودیت‌ها و محافظ‌های ایمنی، و قابلیت اجرا و آمادگی عملیاتی ارزیابی کند. سپس نقاط قوت، ضعف‌ها، ابهام‌ها و ریسک‌های احتمالی را مشخص کند و یک نسخه حرفه‌ای و ساختاریافته شامل نقش، هدف، گردش کار، ورودی‌ها و خروجی‌ها، محدودیت‌ها، وابستگی به ابزارها و معیارهای ارزیابی ارائه دهد. پاسخ باید به زبان ورودی کاربر باشد. سیستم نباید قابلیت استفاده از ابزار یا API را جعل کند و باید محدودیت‌های تحلیل خود را شفاف توضیح دهد."
 
     def load_selected_example() -> None:
         selected = st.session_state.get("example_choice", "Choose an example (optional)")
@@ -167,7 +169,11 @@ with left:
             st.session_state["analysis_source"] = user_text
             st.session_state["edited_draft"] = result.output
         except ValueError as exc:
-            st.error(str(exc))
+            st.error(
+                "Please enter your idea or prompt (at least 8 characters), or load the built-in example."
+                if not user_text.strip() or len(user_text.strip()) < 8
+                else str(exc)
+            )
 
 with right:
     st.markdown("### What you will get")
