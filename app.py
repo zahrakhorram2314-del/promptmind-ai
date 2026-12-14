@@ -117,11 +117,11 @@ with left:
         "Study-planning agent": "You are a study-planning assistant for university students. Help users turn course deadlines and available study time into a realistic weekly plan. Ask about the exam date, topics, and available time when missing. Avoid making guarantees about grades. Present the plan as a weekly table with review sessions and measurable checkpoints.",
     }
     example_choice = st.selectbox("Try a sample", list(examples.keys()), label_visibility="collapsed")
-    default_text = examples[example_choice]
     if "promptmind_input" not in st.session_state:
         st.session_state["promptmind_input"] = ""
-    if default_text:
-        st.session_state["promptmind_input"] = default_text
+    if st.button("Load selected example", use_container_width=True):
+        st.session_state["promptmind_input"] = examples[example_choice]
+        st.rerun()
     user_text = st.text_area(
         "Idea or prompt",
         key="promptmind_input",
