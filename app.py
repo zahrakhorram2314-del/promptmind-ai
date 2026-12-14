@@ -24,31 +24,15 @@ st.markdown(
       --pm-teal: #18a999; --pm-blue: #3778d6;
     }
     .stApp { background: radial-gradient(circle at 85% 0%, #ecebff 0, transparent 26%), var(--pm-bg); }
-    /* Accessible contrast: dark readable text on light workspace surfaces. */
-    [data-testid="stMain"] { color: #202b40; }
-    [data-testid="stMain"] h1, [data-testid="stMain"] h2,
-    [data-testid="stMain"] h3, [data-testid="stMain"] h4,
-    [data-testid="stMain"] [data-testid="stMarkdownContainer"],
-    [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
-    [data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
-    [data-testid="stMain"] [data-testid="stMarkdownContainer"] strong,
-    [data-testid="stMain"] label { color: #202b40 !important; }
-    [data-testid="stMain"] .stCaption,
-    [data-testid="stMain"] small,
-    [data-testid="stMain"] [data-testid="stCaptionContainer"] { color: #59667d !important; }
-    [data-testid="stMain"] input,
+    /* Fix only low-contrast default text; preserve branded colors, sidebar, and button styling. */
+    [data-testid="stMain"] .stMarkdown > div > p,
+    [data-testid="stMain"] .stMarkdown li { color: #202b40; }
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] { color: #59667d; }
     [data-testid="stMain"] textarea,
-    [data-testid="stMain"] [data-baseweb="select"] *,
-    [data-testid="stMain"] [data-testid="stDataFrame"] * { color: #202b40 !important; }
-    [data-testid="stMain"] input::placeholder,
-    [data-testid="stMain"] textarea::placeholder { color: #68748a !important; opacity: 1; }
-    [data-testid="stMain"] div.stButton > button[kind="primary"],
-    [data-testid="stMain"] div.stButton > button[kind="primary"] *,
-    [data-testid="stMain"] button[data-testid="baseButton-primary"],
-    [data-testid="stMain"] button[data-testid="baseButton-primary"] * { color: #ffffff !important; }
-    [data-testid="stMain"] div.stButton > button:not([kind="primary"]) { color: #202b40 !important; }
-    [data-testid="stMain"] [data-testid="stAlert"] *,
-    [data-testid="stMain"] [data-testid="stMetric"] * { color: #202b40; }
+    [data-testid="stMain"] input,
+    [data-testid="stMain"] [data-baseweb="select"] { color: #202b40; }
+    [data-testid="stMain"] textarea::placeholder,
+    [data-testid="stMain"] input::placeholder { color: #68748a; opacity: 1; }
     html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; color: var(--pm-ink); }
     h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -0.035em; }
     .block-container { max-width: 1180px; padding-top: 2rem; padding-bottom: 3rem; }
@@ -149,12 +133,20 @@ with left:
         "Customer support agent": "You are a customer support assistant for an online learning platform. Help learners resolve account and course-navigation questions. Do not request passwords or payment details. If the issue involves billing, account security, or personal data, explain the limitation and escalate to a human support representative. Return concise steps and confirm what remains unresolved.",
         "Study-planning agent": "You are a study-planning assistant for university students. Help users turn course deadlines and available study time into a realistic weekly plan. Ask about the exam date, topics, and available time when missing. Avoid making guarantees about grades. Present the plan as a weekly table with review sessions and measurable checkpoints.",
     }
-    example_choice = st.selectbox("Try a sample", list(examples.keys()), label_visibility="collapsed")
     if "promptmind_input" not in st.session_state:
         st.session_state["promptmind_input"] = ""
-    if st.button("Load selected example", use_container_width=True):
-        st.session_state["promptmind_input"] = examples[example_choice]
-        st.rerun()
+
+    def load_selected_example() -> None:
+        selected = st.session_state.get("example_choice", "Choose an example (optional)")
+        st.session_state["promptmind_input"] = examples[selected]
+
+    st.selectbox(
+        "Try a sample",
+        list(examples.keys()),
+        label_visibility="collapsed",
+        key="example_choice",
+    )
+    st.button("Load selected example", use_container_width=True, on_click=load_selected_example)
     user_text = st.text_area(
         "Idea or prompt",
         key="promptmind_input",
