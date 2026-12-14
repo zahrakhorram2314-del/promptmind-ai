@@ -6,13 +6,12 @@
 
 ## Product experience
 
-The Streamlit interface includes:
-- A responsive, modern workspace with a guided input flow and sample use cases.
+- Modern Streamlit workspace with guided input and sample use cases.
 - Idea and prompt analysis modes.
-- A five-dimension structural score with visible rationales.
+- Five-dimension structural score with visible rationales.
 - Separate assessment, editable-draft, and methodology views.
 - Markdown prompt export and JSON report export.
-- A clear local-processing notice and explicit explanation of scoring limitations.
+- Clear explanation of the rule-based method and its limitations.
 
 ## What it evaluates
 
@@ -34,7 +33,7 @@ The Streamlit interface depends on a provider contract rather than calling the a
 - `MockProvider`: supplies a clearly labelled sample result for interface development and tests. It does not analyze submitted content.
 - `AnalysisProvider`: a Python protocol defining the shared provider interface.
 
-This separation keeps the interface independent from any specific model vendor. No external model is configured in this release.
+No external model is configured in this release.
 
 ## Run locally
 
@@ -52,27 +51,32 @@ streamlit run app.py
 python -m unittest discover -s tests -v
 ```
 
-A GitHub Actions workflow runs the unit-test suite on pushes and pull requests.
+GitHub Actions runs the unit-test suite on pushes and pull requests.
 
-## Responsible-use and privacy notes
+## Deployment
 
-- The current LocalProvider processes text using local Python rules and does not send it to an external model.
-- Do not treat the heuristic score as a safety or quality guarantee.
-- Review generated drafts, complete placeholders, and test prompts with representative scenarios before using them in a real system.
-- Avoid entering confidential or sensitive information into public demos.
+A Docker configuration and a Hugging Face Spaces setup guide are included:
 
-## Current limitations
+- [Deployment guide](DEPLOYMENT.md)
+- [Hugging Face Space metadata template](README-HF.md)
+- [Dockerfile](Dockerfile)
 
-- No language model is called.
+Hugging Face Spaces can run this Streamlit app through its Docker SDK. See the [official Docker Spaces documentation](https://huggingface.co/docs/hub/spaces-sdks-docker).
+
+## Responsible use, privacy, and limitations
+
+- The app uses deterministic Python rules; it does not send prompts to an external AI model.
+- When hosted online, submitted text is processed by the hosting server. Do not enter passwords, personal data, health information, or confidential material.
 - The current pattern checks are primarily English-oriented and are not semantic.
 - The completeness score uses text length as a rough signal; longer input is not necessarily better.
 - Semantic evaluation, factual verification, adversarial testing, and empirical benchmarking are not implemented.
 - Generated drafts contain placeholders that must be completed and reviewed.
+- A high score is not a safety certification or deployment approval.
 
 ## Roadmap
 
 1. Add Persian and multilingual signal coverage with dedicated tests.
-2. Replace simplistic completeness heuristics with a more evidence-based rubric.
+2. Replace simplistic completeness heuristics with an evidence-based rubric.
 3. Build a labelled evaluation set and measure scoring consistency.
 4. Add privacy-aware risk indicators and prompt-injection test cases.
 5. Consider an external model provider only when access and intended use comply with the provider's current terms.
@@ -82,6 +86,9 @@ A GitHub Actions workflow runs the unit-test suite on pushes and pull requests.
 ```text
 promptmind-ai/
 ├── app.py
+├── Dockerfile
+├── DEPLOYMENT.md
+├── README-HF.md
 ├── promptmind/
 │   ├── __init__.py
 │   ├── engine.py
@@ -89,11 +96,9 @@ promptmind-ai/
 ├── tests/
 │   ├── test_engine.py
 │   └── test_providers.py
-├── .github/
-│   └── workflows/
-│       └── tests.yml
-├── requirements.txt
-└── .env.example
+└── .github/
+    └── workflows/
+        └── tests.yml
 ```
 
 ## License
