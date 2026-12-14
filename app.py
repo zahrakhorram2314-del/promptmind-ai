@@ -24,6 +24,16 @@ st.markdown(
       --pm-teal: #18a999; --pm-blue: #3778d6;
     }
     .stApp { background: radial-gradient(circle at 85% 0%, #ecebff 0, transparent 26%), var(--pm-bg); }
+    /* Keep all primary workspace text readable on light surfaces. */
+    [data-testid="stMain"], [data-testid="stMain"] * { color: #172033; }
+    [data-testid="stMain"] .stCaption, [data-testid="stMain"] small { color: #58657b !important; }
+    [data-testid="stMain"] input, [data-testid="stMain"] textarea,
+    [data-testid="stMain"] [data-baseweb="select"] *,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMain"] label { color: #172033 !important; }
+    [data-testid="stMain"] input::placeholder,
+    [data-testid="stMain"] textarea::placeholder { color: #68748a !important; opacity: 1; }
+    [data-testid="stMain"] [data-testid="stDataFrame"] * { color: #172033 !important; }
     html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; color: var(--pm-ink); }
     h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -0.035em; }
     .block-container { max-width: 1180px; padding-top: 2rem; padding-bottom: 3rem; }
@@ -64,6 +74,14 @@ st.markdown(
 )
 
 provider = LocalProvider()
+
+
+def clear_workspace() -> None:
+    """Clear the analysis and input before Streamlit recreates the widgets."""
+    st.session_state.pop("analysis", None)
+    st.session_state.pop("analysis_source", None)
+    st.session_state.pop("edited_draft", None)
+    st.session_state["promptmind_input"] = ""
 
 with st.sidebar:
     st.markdown(
@@ -134,11 +152,7 @@ with left:
     with run_col:
         analyze_clicked = st.button("✦  Analyze with PromptMind", type="primary", use_container_width=True)
     with clear_col:
-        clear_clicked = st.button("Clear", use_container_width=True)
-    if clear_clicked:
-        st.session_state.pop("analysis", None)
-        st.session_state["promptmind_input"] = ""
-        st.rerun()
+        st.button("Clear", use_container_width=True, on_click=clear_workspace)
     if analyze_clicked:
         try:
             result = provider.analyze(user_text, input_type=input_type)
