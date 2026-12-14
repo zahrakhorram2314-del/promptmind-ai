@@ -1,41 +1,42 @@
 # PromptMind AI 🧠
 
-**Offline AI-agent idea and prompt analysis studio.** PromptMind uses deterministic, bilingual (Persian/English) Python rules to inspect explicit prompt-design signals, explain potential gaps, flag selected risk patterns, and generate an editable structured prompt template.
+**Offline AI-agent idea and prompt evaluation studio.** PromptMind uses deterministic bilingual Python rules to inspect explicit design signals, explain potential gaps, flag selected risk patterns, and generate an editable agent blueprint.
 
-> **Capability statement:** This release is not an LLM and does not perform semantic reasoning. It does not understand intent reliably, verify factual claims, execute agents, or certify safety. Its scores represent detected text evidence under a documented rubric.
+> **Capability statement:** This release is not an LLM and does not perform semantic reasoning. It does not understand intent reliably, verify factual claims, execute agents, or certify safety. Scores are heuristic indicators based on configured text patterns, not expert judgments.
 
-## Highlights
+## Official evaluation rubric
 
-- Persian and English signal detection with normalization for common Persian character variants.
-- Five transparent scoring dimensions, each capped at 20 points.
-- Twelve structural signal categories: role, goal, audience, context, inputs, constraints, format, examples, evaluation, safety, uncertainty, and human oversight.
-- Explainable findings: each criterion states which textual signals were detected.
-- Selected risk-pattern flags for instruction-conflict language, requests to reveal hidden instructions, credential mentions, and certain high-stakes claims.
-- Prompt-draft generation that wraps the original brief as untrusted source material.
+PromptMind scores five dimensions, each worth up to 20 points:
+
+| Dimension | What the offline engine checks | Maximum |
+|---|---|---:|
+| Role & Persona Clarity | Explicit role/persona/expertise signals | 20 |
+| Goal & Scope Precision | Goal, mission, and scope-boundary signals | 20 |
+| Input/Output Structure | Input/source and output-format signals | 20 |
+| Constraints & Guardrails | Constraints, safety/privacy, and failure-handling signals | 20 |
+| Actionability & Execution Readiness | Workflow, evaluation, tool dependencies, audience, and examples | 20 |
+| **Total** | **Five official dimensions** | **100** |
+
+The engine reports detected and missing textual signals for each dimension. A missing pattern does not prove a requirement is absent; it may be expressed differently. A detected keyword does not prove that the requirement is meaningful or sufficient.
+
+## Features
+
+- Persian and English text normalization and signal detection.
+- Five official scoring dimensions with explainable evidence.
+- Twelve-plus structural signals covering role, goal, scope, inputs, output format, constraints, safety, failure handling, workflow, evaluation, tools, audience, and examples.
+- Selected risk-review flags for instruction-conflict wording, hidden-instruction disclosure requests, credential mentions, and certain high-stakes claims.
+- Structured agent blueprint generation with workflow, guardrails, tool dependencies, and output contract.
 - Editable output with Markdown and JSON export.
 - Offline execution: no API key and no outbound model request.
 
-## Scoring rubric
-
-| Dimension | Evidence inspected | Maximum |
-|---|---|---:|
-| Clarity & objective | Role and goal signals | 20 |
-| Context & audience | Audience and operating context | 20 |
-| Completeness | Inputs and examples | 20 |
-| Constraints & safety | Boundaries, safety, uncertainty, human oversight | 20 |
-| Structure & evaluation | Output format and evaluation criteria | 20 |
-| **Total** | **Five equally weighted dimensions** | **100** |
-
-A signal is counted only when a configured pattern is found. Absence of a pattern does not prove that the concept is absent; it may be expressed in different words. Likewise, a detected keyword does not prove that a requirement is meaningful or correctly implemented.
-
 ## Architecture
 
-- `promptmind/engine.py`: normalization, language heuristic, signal detection, scoring, selected risk patterns, findings, and prompt-draft generation.
+- `promptmind/engine.py`: normalization, signal detection, scoring, risk flags, findings, and blueprint generation.
 - `promptmind/providers.py`: provider protocol, local implementation, and clearly labelled mock implementation.
-- `app.py`: Streamlit UI; it consumes the provider contract.
+- `app.py`: Streamlit UI.
 - `tests/`: automated regression tests.
-- `.github/workflows/tests.yml`: CI test workflow.
-- `Dockerfile`: container runtime for supported Docker hosts.
+- `.github/workflows/tests.yml`: CI workflow.
+- `Dockerfile`: container configuration.
 
 ## Run locally
 
@@ -53,13 +54,14 @@ streamlit run app.py
 python -m unittest discover -s tests -v
 ```
 
-## Responsible use and limitations
+## Limitations and responsible use
 
 - The engine is deterministic and offline; no external model is called.
-- The language detector is a lightweight character-ratio heuristic, not a full language-identification model.
-- Pattern matching can miss paraphrases and can produce false positives. Risk flags are review prompts, not security detection or proof of an attack.
-- Scores are not calibrated against a labelled expert dataset yet. Do not compare scores as if they were validated quality measurements.
-- The generated prompt is a template. Complete placeholders, review the output, and test with representative benign and adversarial examples.
+- Pattern matching can miss paraphrases and produce false positives.
+- Risk flags are review prompts, not security detection or proof of an attack.
+- Scores are not calibrated against a labelled expert dataset. They must not be presented as validated quality measurements.
+- The generated blueprint contains placeholders. Complete, review, and test them before use.
+- Tool dependencies are documented as fields to complete; the local engine does not actually call web search, APIs, databases, or external tools.
 - Hosted deployments process input on the hosting server. Do not enter credentials, personal data, health information, or confidential material into public demos.
 
 ## Evaluation roadmap
