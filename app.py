@@ -81,7 +81,7 @@ with st.sidebar:
         "3. Explore gaps and edit the improved draft."
     )
     st.markdown("---")
-    st.caption("LOCAL MODE · NO API KEY")
+    st.caption("RULE-BASED MODE · NO API KEY")
     st.caption("Your text is processed by this app's Python rules and is not sent to an external model.")
 
 st.markdown(
@@ -98,7 +98,7 @@ st.markdown(
       and create a practical draft you can refine and test.</p>
       <div style="margin-top:1rem;">
         <span class="pm-chip">Explainable scoring</span>
-        <span class="pm-chip">Privacy-aware local mode</span>
+        <span class="pm-chip">No external model</span>
         <span class="pm-chip">Editable output</span>
       </div>
     </div>
