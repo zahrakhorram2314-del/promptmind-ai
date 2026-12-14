@@ -24,16 +24,31 @@ st.markdown(
       --pm-teal: #18a999; --pm-blue: #3778d6;
     }
     .stApp { background: radial-gradient(circle at 85% 0%, #ecebff 0, transparent 26%), var(--pm-bg); }
-    /* Keep all primary workspace text readable on light surfaces. */
-    [data-testid="stMain"], [data-testid="stMain"] * { color: #172033; }
-    [data-testid="stMain"] .stCaption, [data-testid="stMain"] small { color: #58657b !important; }
-    [data-testid="stMain"] input, [data-testid="stMain"] textarea,
-    [data-testid="stMain"] [data-baseweb="select"] *,
+    /* Accessible contrast: dark readable text on light workspace surfaces. */
+    [data-testid="stMain"] { color: #202b40; }
+    [data-testid="stMain"] h1, [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3, [data-testid="stMain"] h4,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"],
     [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
-    [data-testid="stMain"] label { color: #172033 !important; }
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] strong,
+    [data-testid="stMain"] label { color: #202b40 !important; }
+    [data-testid="stMain"] .stCaption,
+    [data-testid="stMain"] small,
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] { color: #59667d !important; }
+    [data-testid="stMain"] input,
+    [data-testid="stMain"] textarea,
+    [data-testid="stMain"] [data-baseweb="select"] *,
+    [data-testid="stMain"] [data-testid="stDataFrame"] * { color: #202b40 !important; }
     [data-testid="stMain"] input::placeholder,
     [data-testid="stMain"] textarea::placeholder { color: #68748a !important; opacity: 1; }
-    [data-testid="stMain"] [data-testid="stDataFrame"] * { color: #172033 !important; }
+    [data-testid="stMain"] div.stButton > button[kind="primary"],
+    [data-testid="stMain"] div.stButton > button[kind="primary"] *,
+    [data-testid="stMain"] button[data-testid="baseButton-primary"],
+    [data-testid="stMain"] button[data-testid="baseButton-primary"] * { color: #ffffff !important; }
+    [data-testid="stMain"] div.stButton > button:not([kind="primary"]) { color: #202b40 !important; }
+    [data-testid="stMain"] [data-testid="stAlert"] *,
+    [data-testid="stMain"] [data-testid="stMetric"] * { color: #202b40; }
     html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; color: var(--pm-ink); }
     h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -0.035em; }
     .block-container { max-width: 1180px; padding-top: 2rem; padding-bottom: 3rem; }
